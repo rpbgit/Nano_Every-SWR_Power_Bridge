@@ -1,0 +1,46 @@
+#include "AD8307_SWR_Power_Bridge.h"
+
+#if defined(ARDUINO_ARCH_ESP32)
+    constexpr uint8_t FWD_ADC_PIN = GPIO_NUM_13;
+    constexpr uint8_t REV_ADC_PIN = GPIO_NUM_1;
+    AD8307_SWR_Power_Bridge swrMeter(FWD_ADC_PIN, REV_ADC_PIN, 16);
+#elif defined(ARDUINO_ARCH_MEGAAVR)
+    constexpr uint8_t FWD_ADC_PIN = A0;
+    constexpr uint8_t REV_ADC_PIN = A1;
+    // Pass your measured Vref (e.g., 4.30f for INTERNAL4V3)
+    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 16, 4.30f);
+#endif
+
+void setup() {
+    Serial.begin(115200);
+    delay(1000);
+
+    // You can also override adcRef here, e.g. swrMeter.begin(4.28f);
+    swrBridge.begin();
+
+    // Optional: Adjust default slope/intercept if calibrated on a test bench
+    // swrMeter.setCalibration(0.025f, -84.0f);
+
+    Serial.println("\nAD8307 SWR Meter Initialized.");
+}
+
+void loop() {
+    auto data = swrBridge.update();
+
+#if defined(ARDUINO_ARCH_ESP32)
+    Serial.printf("FWD: %.3f V (%6.2f mW) | REV: %.3f V (%6.2f mW) | SWR: %5.2f | RL: %5.2f dB\n",
+                  data.fwdVolts, data.fwdPowerMW,
+                  data.revVolts, data.revPowerMW,
+                  data.swr, data.returnLossDB);
+#else
+    Serial.print("FWD: "); Serial.print(data.fwdVolts, 3);
+    Serial.print(" V ("); Serial.print(data.fwdPowerMW, 2);
+    Serial.print(" mW) | REV: "); Serial.print(data.revVolts, 3);
+    Serial.print(" V ("); Serial.print(data.revPowerMW, 2);
+    Serial.print(" mW) | SWR: "); Serial.print(data.swr, 2);
+    Serial.print(" | RL: "); Serial.print(data.returnLossDB, 2);
+    Serial.print(" dB                    \r");
+#endif
+
+    delay(500);
+}
