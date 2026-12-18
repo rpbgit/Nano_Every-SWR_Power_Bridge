@@ -1,0 +1,105 @@
+@font-face{font-family:Patua;src:url(patua-one-400.woff2);font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-sans-400.woff2);font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-sans-700.woff2);font-weight:bold;font-display:swap}
+body{background:#f5f7f8 url(funkhorizont.svg) center 6px/100% 100px no-repeat;color:#20384e;font-family:Nunito,Arial,sans-serif}
+body:before{content:"";display:block;height:6px;background:conic-gradient(from 45deg,#138bc8 25%,white 0 50%,#138bc8 0 75%,white 0) 0 center/20px 16px}
+#dokuwiki__site{background:none}
+#dokuwiki__header{height:100px;padding:0;margin:0 0 24px}
+#dokuwiki__header .headings,#dokuwiki__header .tools{margin:0}
+#dokuwiki__header .headings h1 a{display:flex;align-items:center;gap:12px;width:fit-content;color:#102f4b;font:400 27px Patua,Georgia,serif;padding-top:12px}
+#dokuwiki__header .headings h1 span{padding:0}
+#dokuwiki__header .headings img{width:80px;height:auto;margin:0;border:3px solid white;box-shadow:0 2px 6px #19314d29;transform:rotate(-3deg)}
+#dokuwiki__header ul.a11y.skip:not(:focus-within){position:absolute!important;left:-10000px!important}
+#dokuwiki__header .tools a{color:#103b59;font-weight:700}
+#dokuwiki__header .tools ul{margin:0}
+#dokuwiki__header .tools form.search{margin:2px 0 4px auto}
+#dokuwiki__header .tools input.edit{border-radius:5px;border:1px solid #a9bfce}
+#dokuwiki__aside .plugin_translation{float:none;text-align:left;margin:0 0 15px}
+#dokuwiki__aside .plugin_translation span,#dokuwiki__aside .plugin_translation+p{display:none}
+#dokuwiki__aside .plugin_translation ul{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+#dokuwiki__aside .plugin_translation a{display:inline-block;padding:6px 8px;border-radius:5px;background:white;color:#046497;font:bold 13px Nunito,Arial}
+#dokuwiki__aside .plugin_translation a.cur{background:#0569a5;color:white}
+#dokuwiki__aside h1{font:400 21px Patua,Georgia,serif;color:#143654}
+#dokuwiki__aside .level1{font:14px/1.53 Nunito,Arial}
+#dokuwiki__aside .level1 a{color:#076798}
+#dokuwiki__aside .level1 a[href*="plutotrx"]{display:block}
+#dokuwiki__aside .level1 .curid > a{background:#ffebc1;color:#823311;padding:3px 5px;border-left:3px solid #cd531f;display:inline-block;border-radius:3px}
+#dokuwiki__aside h3.toggle.closed+.content,#dw__toc h3.closed+div{display:none!important}
+#dokuwiki__content .pageId{display:none}
+#dokuwiki__content .page{border:1px solid #dfe6ea;box-shadow:0 2px 6px #19314d09;border-radius:10px;font:16px/1.57 Nunito,Arial,sans-serif;padding:26px 30px;overflow-wrap:anywhere}
+#dokuwiki__content .page p{margin:0 0 .95em}
+#dokuwiki__content .page ol{margin:0 0 1em 1.6em;padding-left:0}
+#dokuwiki__content .page ol li::marker{font-weight:bold;color:#066ca6}
+#dokuwiki__content .page .li{color:#20384e}
+#dokuwiki__content .page a{color:#05669d}
+#dokuwiki__content .page h1,#dokuwiki__content .page h2,#dokuwiki__content .page h3{font:400 23px/1.2 Patua,Georgia,serif;color:#103654;margin:1em 0 .55em}
+#dokuwiki__content .page h1{font-size:clamp(28px,2.4vw,36px);margin:0 0 .4em;text-wrap:balance}
+#dokuwiki__content .page h2{color:#a53618;font-size:20px;margin-top:0}
+#dokuwiki__content .page h4,#dokuwiki__content .page h5{font:700 1.07em/1.35 Nunito,Arial,sans-serif;color:#103654}
+#dokuwiki__content .page .table,#dokuwiki__content .page pre{overflow-x:auto;max-width:100%}
+#dokuwiki__content .page table.inline{font-size:.94em;line-height:1.42;overflow-wrap:normal}
+#dokuwiki__content .page table.inline th{background-color:#edf5fa;color:#103654}
+#dokuwiki__content .page img.media{max-width:100%;height:auto}
+#dokuwiki__content #dw__toc{width:24%;background:#f2f7fa;padding:14px 16px;border:0;border-radius:8px;margin:0 0 18px 26px;font:14px/1.38 Nunito,Arial,sans-serif}
+#dokuwiki__content #dw__toc h3{font-size:18px;margin:0 0 .45em;letter-spacing:0}
+#dokuwiki__content #dw__toc li{margin:0 0 .35em;list-style:none}
+#dokuwiki__content #dw__toc ul{margin:0;padding:0}
+#dokuwiki__content #dw__toc .level3{border-left:2px solid #c7dce9;padding-left:9px}
+@media(max-width:1000px){
+ #dokuwiki__header .headings h1 a{font-size:22px}
+ #dokuwiki__header .headings img{width:64px}
+ #dokuwiki__content .page{padding:20px}
+}
+@media(max-width:800px){
+ body{background-size:100% 78px;background-position:center 6px}
+ #dokuwiki__header{height:auto;min-height:78px;margin-bottom:16px}
+ #dokuwiki__header .tools{margin-top:0}
+ #dokuwiki__header .headings h1 a{padding-top:7px}
+ #dokuwiki__content .page{padding:18px}
+ #dokuwiki__content #dw__toc{float:none;width:auto;margin:0 0 18px}
+ #dokuwiki__content #dw__toc h3.closed{margin:0}
+}
+#dokuwiki__usertools{position:static;width:auto}
+#dokuwiki__header .tools{padding-top:2px}
+#dokuwiki__header .tools li.action a svg{fill:#4a7388}
+#dokuwiki__header .tools form.search{margin:2px 0 1px auto}
+#dokuwiki__header .tools input.edit{padding-top:2px;padding-bottom:2px}
+#dokuwiki__content #dw__toc li .li{font:14px/1.35 Nunito,Arial,sans-serif}
+#dokuwiki__content #dw__toc h3{padding:0 12px 0 0}
+#dokuwiki__content #dw__toc ul.toc{margin:0!important;padding:0!important}
+#dokuwiki__content #dw__toc .li>a{display:block;margin-bottom:5px}
+@media(min-width:801px) and (max-width:1070px){
+ #dokuwiki__content #dw__toc{width:170px;margin-left:15px;padding:13px}
+ #dokuwiki__content #dw__toc h3{font-size:16px}
+ #dokuwiki__content .page h1{font-size:25px;text-wrap:initial}
+ #dokuwiki__content .page{font-size:15px}
+}
+@media(max-width:800px){
+ body{background-image:url(funkmobil.svg)}
+ #dokuwiki__header .headings{width:100%;height:78px}
+ #dokuwiki__header .tools{width:100%;padding-top:10px}
+ #dokuwiki__header .tools form.search{margin:0}
+ #dokuwiki__content .page h1{text-wrap:initial}
+}
+@media(min-width:481px) and (max-width:800px){
+ #dokuwiki__header .tools,#dokuwiki__sitetools{display:flex;align-items:center;justify-content:space-between}
+ #dokuwiki__header .tools{flex-wrap:wrap}
+ #dokuwiki__sitetools{flex:1}
+ #dokuwiki__header .tools li{margin:0 0 0 6px}
+ #dokuwiki__header #dokuwiki__usertools li{margin:0 10px 0 0}
+ #dokuwiki__header .tools input.edit{max-width:26vw}
+}
+@media(max-width:480px){
+ #dokuwiki__header .headings img{width:51px}
+ #dokuwiki__header .headings h1 a{font-size:18px;gap:7px;padding-top:12px}
+ #dokuwiki__content .page h1{font-size:25px}
+}
+@media(max-width:375px){
+ #dokuwiki__header .headings h1 a{font-size:16px;gap:6px}
+ #dokuwiki__header .headings img{width:39px}
+}
+@media(min-width:481px) and (max-width:560px){
+ #dokuwiki__header .headings h1 a{font-size:18px}
+ #dokuwiki__header .headings img{width:52px}
+ #dokuwiki__sitetools{flex-wrap:wrap}
+}

@@ -1,3 +1,17 @@
+/*
+ AD8307 SWR and Power Bridge Example for ESP32 and Arduino Nano Every
+
+Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring forward and reflected power.
+
+ https://projects.dj0abr.de/doku.php?id=en:pwrswr:pwrswr_overview
+
+ 
+
+*/
+
+
+
+
 #include "AD8307_SWR_Power_Bridge.h"
 
 #if defined(ARDUINO_ARCH_ESP32)
@@ -19,7 +33,9 @@ void setup() {
     swrBridge.begin();
 
     // Optional: Adjust default slope/intercept if calibrated on a test bench
-    // swrMeter.setCalibration(0.025f, -84.0f);
+    //swrBridge.setCalibration(0.025f, -84.0f);
+    // zv - Adjusts -84.0 dBm intercept for ~49.72 dB coupler attenuation
+    swrBridge.setCalibration(0.025f, -34.28f);
 
     Serial.println("\nAD8307 SWR Meter Initialized.");
 }
