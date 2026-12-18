@@ -1,3 +1,4 @@
+
 /*
  AD8307 SWR and Power Bridge Example for ESP32 and Arduino Nano Every
 
@@ -5,10 +6,10 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 
  https://projects.dj0abr.de/doku.php?id=en:pwrswr:pwrswr_overview
 
- 
+ 18-Dec-2026    v1.0    zv      Initial promotion to repository, added this version tracking header, dox directory references,
+                                    added calibration adjustment in setup() for the coupler's attenuation of ~49.72 dB. 
 
 */
-
 
 
 
