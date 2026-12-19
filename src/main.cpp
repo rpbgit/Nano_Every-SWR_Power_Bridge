@@ -23,7 +23,8 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
     constexpr uint8_t FWD_ADC_PIN = A0;
     constexpr uint8_t REV_ADC_PIN = A1;
     // Pass your measured Vref (e.g., 4.30f for INTERNAL4V3)
-    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 16, 4.30f);
+    //AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.30f); // 
+    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.34f);  // tuned via FVP test jig.   4.340 seems to be +1 .001
 #endif
 
 void setup() {
@@ -36,8 +37,7 @@ void setup() {
     // Optional: Adjust default slope/intercept if calibrated on a test bench
     //swrBridge.setCalibration(0.025f, -84.0f);
     // zv - Adjusts -84.0 dBm intercept for ~49.72 dB coupler attenuation
-    swrBridge.setCalibration(0.025f, -34.28f);
-
+    swrBridge.setCalibration(0.025f, -28.8f);  // adjusted observed data from FVP test jig. 
     Serial.println("\nAD8307 SWR Meter Initialized.");
 }
 
@@ -51,12 +51,13 @@ void loop() {
                   data.swr, data.returnLossDB);
 #else
     Serial.print("FWD: "); Serial.print(data.fwdVolts, 3);
-    Serial.print(" V ("); Serial.print(data.fwdPowerMW, 2);
-    Serial.print(" mW) | REV: "); Serial.print(data.revVolts, 3);
-    Serial.print(" V ("); Serial.print(data.revPowerMW, 2);
-    Serial.print(" mW) | SWR: "); Serial.print(data.swr, 2);
+    Serial.print(" V ("); Serial.print(data.fwdPowerMW/1000.0f, 2);
+    Serial.print(" W) | REV: "); Serial.print(data.revVolts, 3);
+    Serial.print(" V ("); Serial.print(data.revPowerMW/1000.0f, 2);
+    Serial.print(" W) | SWR: "); Serial.print(data.swr, 2);
     Serial.print(" | RL: "); Serial.print(data.returnLossDB, 2);
-    Serial.print(" dB                    \r");
+    Serial.print(" dB " );
+    Serial.print("                   \r");
 #endif
 
     delay(500);

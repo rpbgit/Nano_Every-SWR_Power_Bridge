@@ -33,13 +33,20 @@ public:
      * @param adcRef   Unused on ESP32 (kept for signature consistency; uses eFuse calibration)
      */
     AD8307SWRMeter(uint8_t fwdPin, uint8_t revPin, int samples = 16, float adcRef = 3.3f)
-        : _fwdPin(fwdPin), _revPin(revPin), _samples(samples),
-          _adcRef(adcRef), _slope(0.025f), _interceptDbm(-84.0f) {}
+        : _fwdPin(fwdPin)
+        , _revPin(revPin)
+        , _samples(samples)
+        , _adcRef(adcRef)
+        , _slope(0.025f)
+        , _interceptDbm(-84.0f)
+    {
+    }
 
     /**
      * Initializes ESP32 ADC attenuation for 0–3.3V range.
      */
-    inline void begin(float adcRef = -1.0f) {
+    inline void begin(float adcRef = -1.0f)
+    {
         if (adcRef > 0.0f) {
             _adcRef = adcRef;
         }
@@ -54,15 +61,22 @@ public:
      * @param samples  Number of ADC samples to average per reading
      * @param adcRef   Actual reference voltage in Volts (default 4.3V for INTERNAL4V3)
      */
-    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin, int samples = 16, float adcRef = 4.3f)
-        : _fwdPin(fwdPin), _revPin(revPin), _samples(samples),
-          _adcRef(adcRef), _slope(0.025f), _interceptDbm(-84.0f) {}
+    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin, int samples = 160, float adcRef = 4.3f)
+        : _fwdPin(fwdPin)
+        , _revPin(revPin)
+        , _samples(samples)
+        , _adcRef(adcRef)
+        , _slope(0.025f)
+        , _interceptDbm(-84.0f)
+    {
+    }
 
     /**
      * Initializes Nano Every internal ADC reference.
      * Pass adcRef to override the constructor value (e.g., 4.3f, 2.5f, or measured Vref).
      */
-    inline void begin(float adcRef = -1.0f) {
+    inline void begin(float adcRef = -1.0f)
+    {
         if (adcRef > 0.0f) {
             _adcRef = adcRef;
         }
@@ -70,12 +84,19 @@ public:
     }
 
 #else
-    #warning "AD8307SWRMeter: Architecture not explicitly defined; defaulting to 10-bit analogRead."
-    AD8307SWRMeter(uint8_t fwdPin, uint8_t revPin, int samples = 16, float adcRef = 5.0f)
-        : _fwdPin(fwdPin), _revPin(revPin), _samples(samples),
-          _adcRef(adcRef), _slope(0.025f), _interceptDbm(-84.0f) {}
+#warning "AD8307SWRMeter: Architecture not explicitly defined; defaulting to 10-bit analogRead."
+    AD8307SWRMeter(uint8_t fwdPin, uint8_t revPin, int samples = 160, float adcRef = 5.0f)
+        : _fwdPin(fwdPin)
+        , _revPin(revPin)
+        , _samples(samples)
+        , _adcRef(adcRef)
+        , _slope(0.025f)
+        , _interceptDbm(-84.0f)
+    {
+    }
 
-    inline void begin(float adcRef = -1.0f) {
+    inline void begin(float adcRef = -1.0f)
+    {
         if (adcRef > 0.0f) {
             _adcRef = adcRef;
         }
@@ -85,7 +106,8 @@ public:
     /**
      * Sets custom slope (V/dB) and intercept (dBm) calibration constants.
      */
-    inline void setCalibration(float slope, float interceptDbm) {
+    inline void setCalibration(float slope, float interceptDbm)
+    {
         _slope = slope;
         _interceptDbm = interceptDbm;
     }
@@ -93,7 +115,8 @@ public:
     /**
      * Reads the ADC pins, converts to linear power, and calculates SWR & Return Loss.
      */
-    inline Readings update() {
+    inline Readings update()
+    {
         Readings r;
         r.fwdVolts = readCalibratedVoltage(_fwdPin);
         r.revVolts = readCalibratedVoltage(_revPin);
@@ -106,29 +129,32 @@ public:
         return r;
     }
 
-    inline float voltageToLinearPower(float vOut) const {
+    inline float voltageToLinearPower(float vOut) const
+    {
         if (vOut <= 0.05f) {
             return 0.0f; // Noise floor cutout (~0V)
         }
-        
+
         // P(dBm) = (Vout / Slope) + Intercept
         float dBm = (vOut / _slope) + _interceptDbm;
-        
+
         // P(mW) = 10^(dBm / 10)
         return powf(10.0f, dBm / 10.0f);
     }
 
-    inline float calculateSWR(float fwdPower, float revPower) const {
+    inline float calculateSWR(float fwdPower, float revPower) const
+    {
         if (fwdPower <= 0.001f) {
             return 1.0f; // No detected forward power
         }
-        
-        if (revPower < 0.0f) revPower = 0.0f;
-        
+
+        if (revPower < 0.0f)
+            revPower = 0.0f;
+
         if (revPower >= fwdPower) {
             return 99.9f; // Infinite / high reflection limit
         }
-        
+
         float gamma = sqrtf(revPower / fwdPower);
         float swr = (1.0f + gamma) / (1.0f - gamma);
         return (swr < 1.0f) ? 1.0f : swr;
@@ -138,14 +164,15 @@ public:
      * Calculates Return Loss (dB) given linear forward and reverse power values.
      * RL (dB) = 10 * log10(Pfwd / Prev)
      */
-    inline float calculateReturnLoss(float fwdPower, float revPower) const {
+    inline float calculateReturnLoss(float fwdPower, float revPower) const
+    {
         if (fwdPower <= 0.001f) {
             return 0.0f; // No forward power present
         }
         if (revPower <= 0.000001f) {
             return 99.9f; // Effectively zero reflection (perfect match limit)
         }
-        
+
         float rl = 10.0f * log10f(fwdPower / revPower);
         return (rl < 0.0f) ? 0.0f : rl;
     }
@@ -158,7 +185,37 @@ private:
     float _slope;
     float _interceptDbm;
 
-    inline float readCalibratedVoltage(uint8_t pin) const {
+    inline float readCalibratedVoltage(uint8_t pin) const
+    {
+        // Read the specified ADC pin with calibration and averaging to reduce noise and account for ADC multiplexer switching effects.
+        // When the MCU switches its internal ADC multiplexer from FWD (1.92 V) to REV (1.49 V) pin, the tiny internal
+        // sample-and-hold capacitor still holds a bit of charge from the previous pin. With a 1 kΩ / 47 kΩ source impedance
+        // on the board, that first read can pull the REV reading slightly up toward FWD (and pull FWD slightly down toward REV).
+        // Tossing away the first read gives that capacitor time to fully charge/discharge to the new pin's true voltage before we
+        // start accumulating.
+
+        // By moving from 16 to 160 samples and adding a throwaway read, we should see two distinct improvements in FWD and
+        // REV numbers:
+        // Random Noise Drops in Half (√N Rule)
+        //  Averaging random noise reduces it by the square root of the number of samples. Moving from 16 to 160 samples is
+        //  a 10x increase, so your random noise spread drops by √10:
+        //      sqrt(160/16) = sqrt(10) ≈ 3.16
+        //
+        // previous spread: ~18 mV (about ±9 mV)
+        // Expected new spread: ~3–6 mV (roughly 1–1.5 LSBs at 4.3V reference)
+        // Effect on Watts/SWR: calculated FWD power swing should tighten from ~2.9 W down to ~1.0–1.5 W, and SWR
+        // reading should stay much steadier between prints.
+        
+        // Moving from 64 samples to 160 samples on the Arduino Nano Every (~104 µs per analogRead()) brings the averaging window 
+        // right to 16.7 ms—which is exactly one full cycle of 60 Hz AC mains.
+        // True 60 Hz & 120 Hz Hum Rejection (The Biggest Benefit) low pass filter effect is achieved by the boxcar averaging over one full AC cycle.
+        // Because a boxcar average places deep filter notches at integer multiples of 1 / T_window:
+        // First Notch: Drops from ~144 Hz down to ~60 Hz. Any 60 Hz mains hum riding on your bench power supply, ground loop, or 
+        // coax shield gets integrated over one complete positive and negative half-cycle and cancels itself out.
+        // Subsequent Notches: Fall directly at 120 Hz (full-wave rectified ripple), 180 Hz, and 240 Hz, effectively knocking 
+        // out power-line harmonics simultaneously.
+
+        analogRead(pin); // Dummy read to stabilize ADC before accumulation
 #if defined(ARDUINO_ARCH_ESP32)
         uint32_t mvAccum = 0;
         for (int i = 0; i < _samples; i++) {
