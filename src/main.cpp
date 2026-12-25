@@ -14,6 +14,7 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 
 
 #include "AD8307_SWR_Power_Bridge.h"
+#include "stall.h"
 
 #if defined(ARDUINO_ARCH_ESP32)
     constexpr uint8_t FWD_ADC_PIN = GPIO_NUM_13;
@@ -36,8 +37,8 @@ void setup() {
 
     // Optional: Adjust default slope/intercept if calibrated on a test bench
     //swrBridge.setCalibration(0.025f, -84.0f);
-    // zv - Adjusts -84.0 dBm intercept for ~49.72 dB coupler attenuation
-    swrBridge.setCalibration(0.025f, -28.8f);  // adjusted observed data from FVP test jig. 
+    // zv - Adjusts for coupler attenuation
+    swrBridge.setCalibration(0.025f, -28.8f);  // adjusted fromobserved data from FVP test jig. 
     Serial.println("\nAD8307 SWR Meter Initialized.");
 }
 
@@ -57,8 +58,10 @@ void loop() {
     Serial.print(" W) | SWR: "); Serial.print(data.swr, 2);
     Serial.print(" | RL: "); Serial.print(data.returnLossDB, 2);
     Serial.print(" dB " );
-    Serial.print("                   \r");
+    // Delivered power == (forward - reflected) in Watts (heat losses not included )
+    Serial.print(" | DLVD: "); Serial.print((data.fwdPowerMW/1000.0f)-((data.revPowerMW/1000.0f)), 2); Serial.print(" W");
+    Serial.print("                   \n");
 #endif
-
     delay(500);
+stall();
 }
