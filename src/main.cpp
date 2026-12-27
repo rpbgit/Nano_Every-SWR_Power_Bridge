@@ -8,7 +8,9 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 
  18-Dec-2026    v1.0    zv      Initial promotion to repository, added this version tracking header, dox directory references,
                                     added calibration adjustment in setup() for the coupler's attenuation of ~49.72 dB. 
-
+ 23-Dec-2026    v1.1    zv      Adjusted calibration based on FVP test jig results. Fitted from FVP test jig data for 50–500 W,
+                                    last calibration did not consider the voltage divider on the bridge which affects the slope
+                                    from the standard AD07 slope of 25 mV/dB new value is 20.3 mV/dB. 
 */
 
 
@@ -38,7 +40,9 @@ void setup() {
     // Optional: Adjust default slope/intercept if calibrated on a test bench
     //swrBridge.setCalibration(0.025f, -84.0f);
     // zv - Adjusts for coupler attenuation
-    swrBridge.setCalibration(0.025f, -28.8f);  // adjusted fromobserved data from FVP test jig. 
+    //swrBridge.setCalibration(0.025f, -28.8f);  // adjusted fromobserved data from FVP test jig. 
+    swrBridge.setCalibration(0.0203f, -45.75f);  // 23-Dec-2026 zv   Fitted from FVP test jig: 50–500 W
+    
     Serial.println("\nAD8307 SWR Meter Initialized.");
 }
 
