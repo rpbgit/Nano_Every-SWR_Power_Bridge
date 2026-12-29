@@ -59,28 +59,32 @@ public:
      * @param fwdPin   Analog pin (e.g., A0) connected to Forward AD8307 output
      * @param revPin   Analog pin (e.g., A1) connected to Reverse AD8307 output
      * @param samples  Number of ADC samples to average per reading
-     * @param adcRef   Actual reference voltage in Volts (default 4.3V for INTERNAL4V3)
+     * The ADC reference voltage is set in begin(), together with the reference selection.
      */
-    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin, int samples = 160, float adcRef = 4.3f)
+    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin, int samples = 160)
         : _fwdPin(fwdPin)
         , _revPin(revPin)
         , _samples(samples)
-        , _adcRef(adcRef)
+        , _adcRef(4.3f)
         , _slope(0.025f)
         , _interceptDbm(-84.0f)
     {
     }
 
     /**
-     * Initializes Nano Every internal ADC reference.
-     * Pass adcRef to override the constructor value (e.g., 4.3f, 2.5f, or measured Vref).
+     * Initializes Nano Every internal ADC reference at its nominal 4.3 V.
      */
     inline bool begin()
     {
-        analogReference(INTERNAL4V3);
-        return true; // Keep the constructor's _adcRef calibration.
+        return begin(INTERNAL4V3);
     }
 
+    /**
+     * Selects the internal ADC reference and sets the voltage used for conversion.
+     * @param adcReference  INTERNAL0V55, INTERNAL1V1, INTERNAL1V5, INTERNAL2V5 or INTERNAL4V3
+     * @param measuredRef   Measured Vref in Volts; if omitted, the nominal value is used
+     * @return false if adcReference is not supported
+     */
     inline bool begin(uint8_t adcReference, float measuredRef = -1.0f)
     {
         float nominalRef;

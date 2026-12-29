@@ -28,19 +28,20 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 #elif defined(ARDUINO_ARCH_MEGAAVR)
     constexpr uint8_t FWD_ADC_PIN = A0;
     constexpr uint8_t REV_ADC_PIN = A1;
-    // Pass your measured Vref (e.g., 4.30f for INTERNAL4V3)
-
-    //AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.30f); // 
-    //AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.34f);  // tuned via FVP test jig.   4.340 seems to be +1 .001
-    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 2.51f);  // initial using INTERNAL2V5 reference, may have to tune.
+    // The ADC reference (and measured Vref) is passed to begin() in setup().
+    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160);
 #endif
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
 
-    // You can also override adcRef here, e.g. swrMeter.begin(INTERNAL2V5);
-    swrBridge.begin(INTERNAL2V5);
+    // Select the ADC reference and give its measured voltage (2.51 V initial, may have to tune).
+    // Earlier tuning for INTERNAL4V3: 4.30 V nominal, 4.34 V via FVP test jig.
+    if( false == swrBridge.begin(INTERNAL2V5, 2.51f)) {
+        Serial.println("Failed to initialize SWR Bridge! - Execution halted.");
+        while(1); // halt execution
+    }
 
     // Optional: Adjust default slope/intercept if calibrated on a test bench
     //swrBridge.setCalibration(0.025f, -84.0f);
