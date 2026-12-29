@@ -11,7 +11,10 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
  23-Dec-2026    v1.1    zv      Adjusted calibration based on FVP test jig results. Fitted from FVP test jig data for 50–500 W,
                                     last calibration did not consider the voltage divider on the bridge which affects the slope
                                     from the standard AD07 slope of 25 mV/dB new value is 20.3 mV/dB. 
-*/
+ 29-Dec-2026    v1.2    zv      Change to using INTERNAL2V5 ADC reference for Arduino Nano Every and adjusted calibration accordingly. 
+                                    accomodate via changing header file to pass the reference voltage to the begin() method.
+
+ */
 
 
 
@@ -26,16 +29,18 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
     constexpr uint8_t FWD_ADC_PIN = A0;
     constexpr uint8_t REV_ADC_PIN = A1;
     // Pass your measured Vref (e.g., 4.30f for INTERNAL4V3)
+
     //AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.30f); // 
-    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.34f);  // tuned via FVP test jig.   4.340 seems to be +1 .001
+    //AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 4.34f);  // tuned via FVP test jig.   4.340 seems to be +1 .001
+    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160, 2.51f);  // initial using INTERNAL2V5 reference, may have to tune.
 #endif
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
 
-    // You can also override adcRef here, e.g. swrMeter.begin(4.28f);
-    swrBridge.begin();
+    // You can also override adcRef here, e.g. swrMeter.begin(INTERNAL2V5);
+    swrBridge.begin(INTERNAL2V5);
 
     // Optional: Adjust default slope/intercept if calibrated on a test bench
     //swrBridge.setCalibration(0.025f, -84.0f);

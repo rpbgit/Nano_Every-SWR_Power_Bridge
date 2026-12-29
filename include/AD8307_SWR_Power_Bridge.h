@@ -75,12 +75,28 @@ public:
      * Initializes Nano Every internal ADC reference.
      * Pass adcRef to override the constructor value (e.g., 4.3f, 2.5f, or measured Vref).
      */
-    inline void begin(float adcRef = -1.0f)
+    inline bool begin()
     {
-        if (adcRef > 0.0f) {
-            _adcRef = adcRef;
-        }
         analogReference(INTERNAL4V3);
+        return true; // Keep the constructor's _adcRef calibration.
+    }
+
+    inline bool begin(uint8_t adcReference, float measuredRef = -1.0f)
+    {
+        float nominalRef;
+
+        switch (adcReference) {
+        case INTERNAL0V55: nominalRef = 0.55f; break;
+        case INTERNAL1V1:  nominalRef = 1.1f;  break;
+        case INTERNAL1V5:  nominalRef = 1.5f;  break;
+        case INTERNAL2V5:  nominalRef = 2.5f;  break;
+        case INTERNAL4V3:  nominalRef = 4.3f;  break;
+        default: return false; // Reject it; don't let the core silently choose 0.55 V.
+        }
+
+        analogReference(adcReference);
+        _adcRef = (measuredRef > 0.0f) ? measuredRef : nominalRef;
+        return true;
     }
 
 #else

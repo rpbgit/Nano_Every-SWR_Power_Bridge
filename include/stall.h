@@ -16,4 +16,4 @@ void _stall(){
 
 // USE THIS ! 
 // place stall() into your code to temporarily stop execution until keyboard input... 
-#define stall() Serial.print(F("Stall @ line # "));Serial.print(__LINE__);Serial.println(F(" , spacebar to continue..."));_stall();
+#define stall() Serial.print(F("Stall @ line # "));Serial.print(__LINE__);Serial.print(F(" ..."));_stall();Serial.println(" ");
