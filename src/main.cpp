@@ -6,19 +6,22 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 
  https://projects.dj0abr.de/doku.php?id=en:pwrswr:pwrswr_overview
 
- 18-Dec-2026    v1.0    zv      Initial promotion to repository, added this version tracking header, dox directory references,
-                                    added calibration adjustment in setup() for the coupler's attenuation of ~49.72 dB. 
- 23-Dec-2026    v1.1    zv      Adjusted calibration based on FVP test jig results. Fitted from FVP test jig data for 50–500 W,
-                                    last calibration did not consider the voltage divider on the bridge which affects the slope
-                                    from the standard AD07 slope of 25 mV/dB new value is 20.3 mV/dB. 
- 29-Dec-2026    v1.2    zv      Change to using INTERNAL2V5 ADC reference for Arduino Nano Every and adjusted calibration accordingly. 
-                                    accomodate via changing header file to pass the reference voltage to the begin() method.
- 29-Dec-2026    v1.3    zv      Minor documentation updates and code cleanup, Vref is now set in begin() instead of the constructor
+18-Dec-2026    v1.0    zv      Initial promotion to repository, added this version tracking header, dox directory references,
+                                added calibration adjustment in setup() for the coupler's attenuation of ~49.72 dB. 
+23-Dec-2026    v1.1    zv      Adjusted calibration based on FVP test jig results. Fitted from FVP test jig data for 50–500 W,
+                                last calibration did not consider the voltage divider on the bridge which affects the slope
+                                from the standard AD07 slope of 25 mV/dB new value is 20.3 mV/dB. 
+29-Dec-2026    v1.2    zv      Change to using INTERNAL2V5 ADC reference for Arduino Nano Every and adjusted calibration accordingly. 
+                                accomodate via changing header file to pass the reference voltage to the begin() method.
+29-Dec-2026    v1.3    zv      Minor documentation updates and code cleanup, Vref is now set in begin() instead of the constructor
+30-Dec-2026    v1.4    zv      added version tracking for the firmware header, updated FW_NAME to "AD8307 RF Coupler/Bridge", 
+                                print FW version and build date/time in setup().  Begin() calc ref voltage now 2.5v (not 2.51).
+                                since moving the NanoEvery, have not tested ESP32 version recently, may need further calibration/changes
  
- 
- */
+*/
 
-
+#define FW_NAME     "AD8307 RF Coupler/Bridge"
+#define FW_VERSION  "1.4"           // ALWAYS UPDATE WHEN CHANGING FIRMWARE !!!   DONT FORGET
 
 #include "AD8307_SWR_Power_Bridge.h"
 #include "stall.h"
@@ -37,10 +40,12 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 void setup() {
     Serial.begin(115200);
     delay(1000);
+    Serial.print(F(FW_NAME " v" FW_VERSION " built " __DATE__ " " __TIME__ "\n"));
 
     // Select the ADC reference and give its measured voltage (2.51 V initial, may have to tune).
-    // Earlier tuning for INTERNAL4V3: 4.30 V nominal, 4.34 V via FVP test jig.
-    if( false == swrBridge.begin(INTERNAL2V5, 2.51f)) {
+    // the first parameter is the ADC reference set on the MCU, the second is an optional value
+    // to be used for the actual calculations for tweaking the calibration if needed.
+    if( false == swrBridge.begin(INTERNAL2V5, 2.5f)) {
         Serial.println("Failed to initialize SWR Bridge! - Execution halted.");
         while(1); // halt execution
     }
@@ -51,7 +56,7 @@ void setup() {
     //swrBridge.setCalibration(0.025f, -28.8f);  // adjusted fromobserved data from FVP test jig. 
     swrBridge.setCalibration(0.0203f, -45.75f);  // 23-Dec-2026 zv   Fitted from FVP test jig: 50–500 W
     
-    Serial.println("\nAD8307 SWR Meter Initialized.");
+    Serial.println("\nAD8307 Coupler Initialized.");
 }
 
 void loop() {
