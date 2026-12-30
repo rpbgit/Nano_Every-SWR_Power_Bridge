@@ -82,24 +82,29 @@ public:
     /**
      * Selects the internal ADC reference and sets the voltage used for conversion.
      * @param adcReference  INTERNAL0V55, INTERNAL1V1, INTERNAL1V5, INTERNAL2V5 or INTERNAL4V3
-     * @param measuredRef   Measured Vref in Volts; if omitted, the nominal value is used
+     * @param tuningRef   Tuning Vref in Volts; if omitted, the nominal value is used
      * @return false if adcReference is not supported
      */
-    inline bool begin(uint8_t adcReference, float measuredRef = -1.0f)
+    inline bool begin(uint8_t adcReference, float tuningRef = -1.0f)
     {
         float nominalRef;
+        const __FlashStringHelper *refName;
 
         switch (adcReference) {
-        case INTERNAL0V55: nominalRef = 0.55f; break;
-        case INTERNAL1V1:  nominalRef = 1.1f;  break;
-        case INTERNAL1V5:  nominalRef = 1.5f;  break;
-        case INTERNAL2V5:  nominalRef = 2.5f;  break;
-        case INTERNAL4V3:  nominalRef = 4.3f;  break;
+        case INTERNAL0V55: nominalRef = 0.55f; refName = F("INTERNAL0V55"); break;
+        case INTERNAL1V1:  nominalRef = 1.1f;  refName = F("INTERNAL1V1");  break;
+        case INTERNAL1V5:  nominalRef = 1.5f;  refName = F("INTERNAL1V5");  break;
+        case INTERNAL2V5:  nominalRef = 2.5f;  refName = F("INTERNAL2V5");  break;
+        case INTERNAL4V3:  nominalRef = 4.3f;  refName = F("INTERNAL4V3");  break;
         default: return false; // Reject it; don't let the core silently choose 0.55 V.
         }
 
         analogReference(adcReference);
-        _adcRef = (measuredRef > 0.0f) ? measuredRef : nominalRef;
+        _adcRef = (tuningRef > 0.0f) ? tuningRef : nominalRef;
+        Serial.print(F("\nbegin(): ADC Internal Reference set to "));
+        Serial.println(refName);
+        Serial.print(F("\tVref for custom tuning calcs: ")); // used to tune the ADC conversion if needed.
+        Serial.println(_adcRef);
         return true;
     }
 
