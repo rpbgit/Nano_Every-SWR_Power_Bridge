@@ -101,7 +101,7 @@ public:
 
         analogReference(adcReference);
         _adcRef = (tuningRef > 0.0f) ? tuningRef : nominalRef;
-        Serial.print(F("\nbegin(): ADC Internal Reference set to "));
+        Serial.print(F("begin(): ADC Internal Reference set to "));
         Serial.println(refName);
         Serial.print(F("\tVref for custom tuning calcs: ")); // used to tune the ADC conversion if needed.
         Serial.println(_adcRef);
