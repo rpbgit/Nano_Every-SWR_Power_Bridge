@@ -56,7 +56,7 @@ void setup() {
     //swrBridge.setCalibration(0.025f, -28.8f);  // adjusted fromobserved data from FVP test jig. 
     swrBridge.setCalibration(0.0203f, -45.75f);  // 23-Dec-2026 zv   Fitted from FVP test jig: 50–500 W
     
-    Serial.println("\nAD8307 Coupler Initialized.");
+    Serial.println("AD8307 Coupler Initialized.");
 }
 
 void loop() {
