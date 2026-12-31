@@ -58,13 +58,11 @@ public:
      * Constructor for Arduino Nano Every (ATmega4809).
      * @param fwdPin   Analog pin (e.g., A0) connected to Forward AD8307 output
      * @param revPin   Analog pin (e.g., A1) connected to Reverse AD8307 output
-     * @param samples  Number of ADC samples to average per reading
      * The ADC reference voltage is set in begin(), together with the reference selection.
      */
-    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin, int samples = 160)
+    AD8307_SWR_Power_Bridge(uint8_t fwdPin, uint8_t revPin)
         : _fwdPin(fwdPin)
         , _revPin(revPin)
-        , _samples(samples)
         , _adcRef(4.3f)
         , _slope(0.025f)
         , _interceptDbm(-84.0f)
@@ -205,7 +203,6 @@ public:
 private:
     uint8_t _fwdPin;
     uint8_t _revPin;
-    int _samples;
     float _adcRef;
     float _slope;
     float _interceptDbm;
@@ -239,8 +236,14 @@ private:
         // coax shield gets integrated over one complete positive and negative half-cycle and cancels itself out.
         // Subsequent Notches: Fall directly at 120 Hz (full-wave rectified ripple), 180 Hz, and 240 Hz, effectively knocking 
         // out power-line harmonics simultaneously.
+        //
+        // 30-Dec-2026: ZV changed from fixed sample count to time-based averaging window for AC mains hum rejection.
+        // to make the algorithm more robust against AC mains hum, we use a time-based averaging window that spans exactly one full cycle 
+        // of the mains frequency.  This ensures that any 60 Hz hum (or its harmonics) present in the signal is effectively averaged 
+        // out, leading to a more stable reading.
 
         analogRead(pin); // Dummy read to stabilize ADC before accumulation
+        
 #if defined(ARDUINO_ARCH_ESP32)
         uint32_t mvAccum = 0;
         for (int i = 0; i < _samples; i++) {
@@ -249,12 +252,44 @@ private:
         float avgMv = static_cast<float>(mvAccum) / static_cast<float>(_samples);
         return avgMv / 1000.0f; // Convert mV to Volts
 #else
-        uint32_t rawAccum = 0;
-        for (int i = 0; i < _samples; i++) {
-            rawAccum += analogRead(pin);
-        }
-        float avgRaw = static_cast<float>(rawAccum) / static_cast<float>(_samples);
-        return (avgRaw * _adcRef) / 1024.0f; // 10-bit ADC scaled by Vref
+    // Use a time-based window to average analog readings over one full 60 Hz AC cycle for better hum rejection.
+    // this provided a much more accurate method of averaging out the 60 Hz hum compared to a fixed sample count.
+    // we are still getting about 137 samples. 
+    // TODO?: measured analogRead() timing suggests 122 us per sample.  consider stopping the loop at 1/2 the 122us per sample to avoid overshooting the window.
+    constexpr uint32_t SAMPLE_US = 122; // measured analogRead() timing in microseconds per sample
+    constexpr uint32_t WINDOW_US = 16667-(SAMPLE_US/2);   // one 60 Hz cycle; use 20000 for 50 Hz
+
+    uint32_t adcSum = 0;
+    uint16_t count = 0;
+    const uint32_t t0 = micros();
+    while (micros() - t0 < WINDOW_US) {
+        adcSum += analogRead(pin);
+        count++;
+    }
+    float adcAvg = (count > 0) ? (static_cast<float>(adcSum) / count) : 0.0f;  // keep from division by zero
+    
+//  uint32_t elapsed = micros() - t0;
+// Serial.print("Elapsed time: "); Serial.println(elapsed);  
+// Serial.print(count); Serial.println(" samples"); // debug only
+// Serial.print(elapsed/count); Serial.println(" us per sample"); // debug only
+
+    return (adcAvg * _adcRef) / 1024.0f; // bother checking for / zero? cant really happen
+
+#if 0 // older sample sample based method for averaging ADC readings, but depends on adc timing and may not effectively reject AC mains hum
+uint32_t sum = 0;
+uint32_t t0 = micros();
+
+
+    uint32_t rawAccum = 0;
+    for (int i = 0; i < _samples; i++) {
+        rawAccum += analogRead(pin);
+    }
+    float avgRaw = static_cast<float>(rawAccum) / static_cast<float>(_samples);
+uint32_t elapsed = micros() - t0; // Typical: ~17,800 to 19,000 us
+Serial.print("Elapsed time: ");Serial.println(elapsed);
+    return (avgRaw * _adcRef) / 1024.0f; // 10-bit ADC scaled by Vref
+#endif
+
 #endif
     }
 };

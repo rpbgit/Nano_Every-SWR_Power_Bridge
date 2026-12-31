@@ -17,11 +17,14 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 30-Dec-2026    v1.4    zv      added version tracking for the firmware header, updated FW_NAME to "AD8307 RF Coupler/Bridge", 
                                 print FW version and build date/time in setup().  Begin() calc ref voltage now 2.5v (not 2.51).
                                 since moving the NanoEvery, have not tested ESP32 version recently, may need further calibration/changes
+30-Dec-2026    v1.5    zv      Implemented time-based averaging window for ADC readings to improve AC mains hum rejection.  No need for sample 
+                                count parameter anymore.   should result in better rejection of AC mains hum since via the old method of fixed sample 
+                                count, the averaging window was about 18.4ms (not 16.667) leading to incomplete cancellation.
  
 */
 
 #define FW_NAME     "AD8307 RF Coupler/Bridge"
-#define FW_VERSION  "1.4"           // ALWAYS UPDATE WHEN CHANGING FIRMWARE !!!   DONT FORGET
+#define FW_VERSION  "1.5"           // ALWAYS UPDATE WHEN CHANGING FIRMWARE !!!   DONT FORGET
 
 #include "AD8307_SWR_Power_Bridge.h"
 #include "stall.h"
@@ -34,7 +37,7 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
     constexpr uint8_t FWD_ADC_PIN = A0;
     constexpr uint8_t REV_ADC_PIN = A1;
     // The ADC reference (and measured Vref) is passed to begin() in setup().
-    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN, 160);
+    AD8307_SWR_Power_Bridge swrBridge(FWD_ADC_PIN, REV_ADC_PIN);
 #endif
 
 void setup() {
