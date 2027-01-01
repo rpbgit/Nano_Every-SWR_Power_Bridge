@@ -20,11 +20,12 @@ Uses the DJOABR SWR and Power Bridge board, using the AD8307 IC for measuring fo
 30-Dec-2026    v1.5    zv      Implemented time-based averaging window for ADC readings to improve AC mains hum rejection.  No need for sample 
                                 count parameter anymore.   should result in better rejection of AC mains hum since via the old method of fixed sample 
                                 count, the averaging window was about 18.4ms (not 16.667) leading to incomplete cancellation.
+01-Jan-2027    v1.6    zv      Adjusted measured Vref to 2.503 V based on FVP and Fluke measurements.
  
 */
 
 #define FW_NAME     "AD8307 RF Coupler/Bridge"
-#define FW_VERSION  "1.5"           // ALWAYS UPDATE WHEN CHANGING FIRMWARE !!!   DONT FORGET
+#define FW_VERSION  "1.6"           // ALWAYS UPDATE WHEN CHANGING FIRMWARE !!!   DONT FORGET
 
 #include "AD8307_SWR_Power_Bridge.h"
 #include "stall.h"
