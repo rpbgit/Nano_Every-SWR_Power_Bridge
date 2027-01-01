@@ -48,7 +48,7 @@ void setup() {
     // Select the ADC reference and give its measured voltage (2.51 V initial, may have to tune).
     // the first parameter is the ADC reference set on the MCU, the second is an optional value
     // to be used for the actual calculations for tweaking the calibration if needed.
-    if( false == swrBridge.begin(INTERNAL2V5, 2.5f)) {
+    if( false == swrBridge.begin(INTERNAL2V5, 2.503f)) {   // 1-Jan-2027  per FVP, measured Vref is 2.503 V with fluke is spot on
         Serial.println("Failed to initialize SWR Bridge! - Execution halted.");
         while(1); // halt execution
     }
